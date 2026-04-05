@@ -12,7 +12,7 @@ lint:backend:ruff:
   script:
     - pip install --quiet ruff
     - cd backend && ruff check .
-    - cd backend && ruff format --check .
+    - ruff format --check .
 
 # ─── Type-check stage ───────────────────────────────────────────────
 type-check:
@@ -20,8 +20,8 @@ type-check:
   image: python:3.12-slim
   script:
     - pip install --quiet --upgrade pip
-    - pip install -e ".[dev]" 2>/dev/null || pip install mypy
-    - cd backend && mypy --strict .
+    - cd backend && pip install -e ".[dev]"
+    - mypy --strict .
 
 # ─── Test stage ─────────────────────────────────────────────────────
 test:
@@ -38,16 +38,15 @@ test:
     REDIS_URL: redis://redis:6379/0
   script:
     - pip install --quiet --upgrade pip
-    - pip install -e ".[dev]"
-    - cd backend && python -m pytest tests/ -v
+    - cd backend && pip install -e ".[dev]"
+    - python -m pytest tests/ -v
 
 # ─── Frontend-build stage ───────────────────────────────────────────
 frontend-build:
   stage: frontend-build
   image: node:20-alpine
   script:
-    - cd frontend && npm install
-    - cd frontend && npm run build
+    - cd frontend && npm install && npm run build
 
 # ─── Docker-build stage ─────────────────────────────────────────────
 docker-build:backend:
