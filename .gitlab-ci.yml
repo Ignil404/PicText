@@ -3,7 +3,6 @@ stages:
   - type-check
   - test
   - frontend-build
-  - docker-build
 
 # ─── Lint stage ─────────────────────────────────────────────────────
 lint:backend:ruff:
@@ -44,26 +43,3 @@ frontend-build:
   image: node:20-alpine
   script:
     - cd frontend && npm install && npm run build
-
-# ─── Docker-build stage ─────────────────────────────────────────────
-docker-build:backend:
-  stage: docker-build
-  image: docker:24-cli
-  services:
-    - docker:24-dind
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-    DOCKER_HOST: tcp://docker:2376
-  script:
-    - docker build -t dl2026-backend backend/
-
-docker-build:frontend:
-  stage: docker-build
-  image: docker:24-cli
-  services:
-    - docker:24-dind
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-    DOCKER_HOST: tcp://docker:2376
-  script:
-    - docker build -t dl2026-frontend frontend/
