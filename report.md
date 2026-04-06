@@ -15,8 +15,19 @@
 
 - Завершён скаффолд проекта
 - Docker compose: все 4 сервиса healthy (postgres, redis, backend, frontend)
-- Смёржена ветка feature/project-scaffold → develop
+- Смёржена ветка feature/project-scaffold в develop
 ### Фронтенд
 - Frontend scaffold: Vite + React + TypeScript
+- Смёржена ветка feature/frontend-scaffold в develop
 - Компоненты: TemplateGallery, TemplateCard, Editor, TextLayer, Toolbar, ExportButton
 - Экспорт PNG/JPEG через html2canvas
+
+---
+
+## 2026-04-06
+
+- Backend api(termplates, render, history, fonts, routers, schemas)
+- Модели БД + Alembic
+- 37 тестов(lint, mypy)
+- Смёржена ветка feature/backend-api в develop
+- Спланирована интеграция фронта в бэк(новая ветка)
