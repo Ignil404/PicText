@@ -1,9 +1,11 @@
-## 2026.04.03: 
+## 2026-04-03 
+
 - Создание subgroup, перенос проекта с github
 
 ---
 
 ## 2026-04-04
+
 - Создан CONSTITUTION.md и CLAUDE.md
 - Спланирован скаффолд проекта через OpenSpec
 - Начат backend scaffold: FastAPI, SQLAlchemy async, structlog, тесты
@@ -56,6 +58,14 @@
 - Страница истории, session UUID
 - Старый фронтенд сохранён как frontend_old
 
+---
+
 ## 2026-04-11
 
 - Спланирована система авторизации(на ветке feature/user-auth)
+
+---
+
+## 2026-04-12
+
+- Провёл ревью AGordeenko
