@@ -131,3 +131,13 @@
 
 - ShareModal с кнопками Telegram, VK, WhatsApp, Twitter
 - Stickers and shapes в редакторе
+- **Pipeline fixes**: Исправлены type errors в `render_service.py` (mypy), все проверки проходят (ruff, mypy, tests)
+- **Favorites fix**: Исправлена функциональность лайков в истории рендеров:
+  - Добавлен endpoint `DELETE /api/favorites/by-render/{render_history_id}`
+  - Создана миграция `012_create_favorites_table.py` для таблицы `favorites`
+  - Исправлен фильтр в `GET /api/favorites` (не исключает лайки при отсутствии рендера)
+  - Frontend: обновлен URL удаления, добавлена загрузка избранного при открытии страницы
+- **Архивация changes**:
+  - `editor-canvas-tools` → `archive/2026-04-19-editor-canvas-tools/`
+  - `feature-enhancements` → `archive/2026-04-19-feature-enhancements/`
+  - Синхронизированы specs в `openspec/specs/`: `editor-shapes`, `editor-stickers`, `image-export-formats`, `public-api`, `social-features`, `template-categories`

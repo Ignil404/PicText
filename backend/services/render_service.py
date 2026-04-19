@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-# mypy: ignore-errors
 import base64
 import io
 import re
 import uuid
 import zipfile
 from pathlib import Path
+from typing import Any, cast
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
@@ -112,6 +112,22 @@ class RenderService:
         return ImageFont.truetype(str(font_path), font_size)
 
     @staticmethod
+    def _parse_color(color: str) -> tuple[int, int, int]:
+        """Parse hex color (#RRGGBB or #RGB) to RGB tuple."""
+        color = color.lstrip("#")
+        if len(color) == 6:
+            r = int(color[0:2], 16)
+            g = int(color[2:4], 16)
+            b = int(color[4:6], 16)
+        elif len(color) == 3:
+            r = int(color[0] * 2, 16)
+            g = int(color[1] * 2, 16)
+            b = int(color[2] * 2, 16)
+        else:
+            return (0, 0, 0)
+        return (r, g, b)
+
+    @staticmethod
     def _percent_to_pixel(pct: float, dimension: int) -> float:
         """Convert percentage coordinate to pixel value."""
         return (pct / 100) * dimension
@@ -125,17 +141,18 @@ class RenderService:
             return "rm"
         return "lm"
 
-    def _draw_emoji(self, draw: ImageDraw.Draw, img: Image.Image, dec: dict) -> None:  # type: ignore[valid-type]
+    def _draw_emoji(self, draw: ImageDraw.Draw, img: Image.Image, dec: dict[str, Any]) -> None:  # type: ignore # noqa: ANN401
         """Draw emoji decoration on image."""
         try:
-            x = dec.get("x", 0) * img.width
-            y = dec.get("y", 0) * img.height
-            size = dec.get("size", 48)
-            value = dec.get("value", "")
-            opacity = dec.get("opacity", 1.0)
-            rotation = dec.get("rotation", 0)
+            x = float(cast(float, dec.get("x", 0))) * img.width
+            y = float(cast(float, dec.get("y", 0))) * img.height
+            size = int(cast(int, dec.get("size", 48)))
+            value = str(dec.get("value", ""))
+            opacity = float(cast(float, dec.get("opacity", 1.0)))
+            rotation = int(cast(int, dec.get("rotation", 0)))
 
             # Use a system font for emoji (try to find one with emoji support)
+            emoji_font: ImageFont.FreeTypeFont | ImageFont.ImageFont
             try:
                 emoji_font = ImageFont.truetype(
                     "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", size
@@ -175,7 +192,7 @@ class RenderService:
             # Skip emoji if font not available
             pass
 
-    def _draw_sticker(self, draw: ImageDraw.Draw, sticker: StickerBlock) -> None:
+    def _draw_sticker(self, draw: ImageDraw.Draw, sticker: StickerBlock) -> None:  # type: ignore[valid-type]
         """Draw sticker (emoji) on image."""
         try:
             x = self._percent_to_pixel(sticker.x, draw.im.width)
@@ -183,6 +200,7 @@ class RenderService:
             size = sticker.size
 
             # Use a system font for emoji
+            emoji_font: ImageFont.FreeTypeFont | ImageFont.ImageFont
             try:
                 emoji_font = ImageFont.truetype(
                     "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", size
@@ -205,7 +223,7 @@ class RenderService:
         except Exception:
             pass
 
-    def _draw_shape(self, draw: ImageDraw.Draw, shape: ShapeBlock) -> None:
+    def _draw_shape(self, draw: ImageDraw.Draw, shape: ShapeBlock) -> None:  # type: ignore[valid-type]
         """Draw shape on image."""
         try:
             x = self._percent_to_pixel(shape.x, draw.im.width)
@@ -271,7 +289,7 @@ class RenderService:
 
     def _draw_text_stroke(
         self,
-        draw: ImageDraw.Draw,
+        draw: ImageDraw.Draw,  # type: ignore[valid-type]
         x: float,
         y: float,
         text: str,
@@ -289,12 +307,15 @@ class RenderService:
 
     @staticmethod
     def _wrap_text(
-        draw: ImageDraw.Draw, text: str, font: ImageFont.FreeTypeFont, max_width: float
+        draw: ImageDraw.Draw,  # type: ignore[valid-type]
+        text: str,
+        font: ImageFont.FreeTypeFont,
+        max_width: float,
     ) -> list[str]:
         """Wrap text to fit within max_width."""
         words = text.split()
-        lines = []
-        current_line = []
+        lines: list[str] = []
+        current_line: list[str] = []
 
         for word in words:
             test_line = " ".join(current_line + [word])
@@ -335,14 +356,14 @@ class RenderService:
 
             # Apply filters
             if request.brightness != 1.0:
-                enhancer: ImageEnhance.ImageEnhancer = ImageEnhance.Brightness(img)
-                img = enhancer.enhance(request.brightness)
+                brightness_enhancer = ImageEnhance.Brightness(img)
+                img = brightness_enhancer.enhance(request.brightness)
             if request.contrast != 1.0:
-                enhancer = ImageEnhance.Contrast(img)
-                img = enhancer.enhance(request.contrast)
+                contrast_enhancer = ImageEnhance.Contrast(img)
+                img = contrast_enhancer.enhance(request.contrast)
             if request.saturation != 1.0:
-                enhancer = ImageEnhance.Color(img)
-                img = enhancer.enhance(request.saturation)
+                color_enhancer = ImageEnhance.Color(img)
+                img = color_enhancer.enhance(request.saturation)
 
             draw = ImageDraw.Draw(img)
 
@@ -404,11 +425,12 @@ class RenderService:
                         )
 
                     # Draw main text
+                    color_rgb = self._parse_color(block.color)
                     draw.text(
                         (px, line_y),
                         line,
                         font=font,
-                        fill=block.color,
+                        fill=color_rgb,
                         anchor=anchor,
                     )
 

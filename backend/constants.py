@@ -1,24 +1,24 @@
 FONT_REGISTRY: dict[str, str] = {
-    # Core fonts
-    "Roboto": "Roboto-Regular.ttf",
-    "Roboto Bold": "Roboto-Bold.ttf",
-    "Impact": "Impact.ttf",
-    "Arial": "Arial.ttf",
-    "Comic Sans": "ComicSans.ttf",
-    "Times New Roman": "TimesNewRoman.ttf",
-    "Courier New": "CourierNew.ttf",
-    "Open Sans": "OpenSans-Regular.ttf",
+    # Normalized keys (lowercase, no spaces) -> filename
+    "roboto": "Roboto-Regular.ttf",
+    "robotobold": "Roboto-Bold.ttf",
+    "impact": "Impact.ttf",
+    "arial": "Arial.ttf",
+    "comicsans": "ComicSans.ttf",
+    "timesnewroman": "TimesNewRoman.ttf",
+    "couriernew": "CourierNew.ttf",
+    "opensans": "OpenSans-Regular.ttf",
     # Template fonts (Google Fonts)
-    "Fredoka": "Fredoka-Regular.ttf",
-    "Nunito": "Nunito-Regular.ttf",
-    "Pacifico": "Pacifico-Regular.ttf",
-    "Lobster": "Lobster-Regular.ttf",
-    "Caveat": "Caveat-Regular.ttf",
-    "Permanent Marker": "PermanentMarker-Regular.ttf",
-    "Satisfy": "Satisfy-Regular.ttf",
-    "Comfortaa": "Comfortaa-Regular.ttf",
-    "Rubik Mono One": "RubikMonoOne-Regular.ttf",
-    "Inter": "Inter-Regular.ttf",
+    "fredoka": "Fredoka-Regular.ttf",
+    "nunito": "Nunito-Regular.ttf",
+    "pacifico": "Pacifico-Regular.ttf",
+    "lobster": "Lobster-Regular.ttf",
+    "caveat": "Caveat-Regular.ttf",
+    "permanentmarker": "PermanentMarker-Regular.ttf",
+    "satisfy": "Satisfy-Regular.ttf",
+    "comfortaa": "Comfortaa-Regular.ttf",
+    "rubikmonoone": "RubikMonoOne-Regular.ttf",
+    "inter": "Inter-Regular.ttf",
 }
 
 RESOLUTION_MAP: dict[str, tuple[int, int]] = {

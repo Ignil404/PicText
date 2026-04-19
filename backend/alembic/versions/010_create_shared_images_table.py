@@ -1,6 +1,6 @@
 """create shared_images table
 
-Revision ID: 011
+Revision ID: 010
 Revises: 009_add_template_is_active
 Create Date: 2026-04-17
 """
@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import UUID
 
 from alembic import op
 
-revision = "011"
+revision = "010"
 down_revision = "009_add_template_is_active"
 branch_labels = None
 depends_on = None

@@ -1,13 +1,20 @@
 import time
+import uuid
+from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from structlog import get_logger
 
 from database import async_session_factory
 from dependencies import get_current_user_optional
 from models import User
 from repositories import RenderHistoryRepository, TemplateRepository
-from schemas import ExportZipRequest, ExportZipResponse, RenderRequest, RenderResponse
+from schemas import (
+    ExportZipRequest,
+    ExportZipResponse,
+    RenderRequest,
+    RenderResponse,
+)
 from services import RenderError, RenderService
 
 logger = get_logger(__name__)
@@ -63,6 +70,65 @@ async def render_image(
         if "Template not found" in str(exc):
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/api/render/upload", response_model=RenderResponse)
+async def upload_render(
+    file: UploadFile = File(...),
+    template_id: str = Form(""),
+    user: User | None = optional_user_dependency,
+) -> RenderResponse:
+    """Upload a pre-rendered PNG image and save to history."""
+    rate_limit_key = str(user.id) if user else "unknown"
+    if not _check_rate_limit(rate_limit_key):
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded: max {_RENDER_LIMIT} renders per {_RENDER_WINDOW}s",
+        )
+
+    # Validate template_id
+    try:
+        tpl_id = uuid.UUID(template_id)
+    except ValueError:
+        tpl_id = None
+
+    # Save the uploaded file
+    output_dir = Path("rendered_images")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    filename = f"{uuid.uuid4()}.png"
+    output_path = output_dir / filename
+
+    try:
+        content = await file.read()
+        with open(output_path, "wb") as f:
+            f.write(content)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to save image: {exc}") from exc
+
+    image_url = f"/api/rendered/{filename}"
+
+    # Write to history
+    if tpl_id:
+        history_repo = RenderHistoryRepository(async_session_factory)
+        try:
+            history_record = await history_repo.create(
+                session_id=None,
+                template_id=tpl_id,
+                text_blocks=[],
+                sticker_blocks=[],
+                shape_blocks=[],
+                image_path=image_url,
+                owner_id=user.id if user else None,
+            )
+            history_id = history_record.id
+        except Exception as exc:
+            logger.warning("Failed to write render history", error=str(exc))
+            history_id = None
+    else:
+        history_id = None
+
+    return RenderResponse(image_url=image_url, render_history_id=history_id)
 
 
 @router.post("/api/export-zip", response_model=ExportZipResponse)

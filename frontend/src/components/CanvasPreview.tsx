@@ -174,10 +174,15 @@ const CanvasPreview = ({
       // Stickers
       stickerBlocks.forEach((sticker) => {
         ctx.save();
-        ctx.font = `${sticker.size}px "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+        const sx = sticker.x * canvas.width;
+        const sy = sticker.y * canvas.height;
+        const scale = Math.min(canvas.width / 800, canvas.height / 600);
+        const size = Math.max(24, sticker.size * scale);
+        ctx.font = `${size}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(sticker.emoji, sticker.x * canvas.width, sticker.y * canvas.height);
+        ctx.fillStyle = '#000000';
+        ctx.fillText(sticker.emoji, sx, sy);
         ctx.restore();
       });
 
@@ -186,8 +191,8 @@ const CanvasPreview = ({
         ctx.save();
         const x = shape.x * canvas.width;
         const y = shape.y * canvas.height;
-        const w = shape.width || 100;
-        const h = shape.height || 100;
+        const w = (shape.width || 0.25) * canvas.width;
+        const h = (shape.height || 0.25) * canvas.height;
         ctx.strokeStyle = shape.color;
         ctx.fillStyle = shape.color;
         ctx.lineWidth = shape.strokeWidth;
@@ -218,7 +223,7 @@ const CanvasPreview = ({
           ctx.stroke();
           // Arrow head
           const angle = Math.atan2(h, w);
-          const arrowSize = Math.max(shape.strokeWidth * 3, 10);
+          const arrowSize = Math.max(shape.strokeWidth * 3, 10) * Math.min(canvas.width / 800, canvas.height / 600);
           const headAngle = 0.5;
           const ex = x + w, ey = y + h;
           ctx.beginPath();
