@@ -14,31 +14,22 @@ from sqlalchemy.dialects.postgresql import JSONB
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = '013'
-down_revision: str | None = '012'
+revision: str = "013"
+down_revision: str | None = "012"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
     # Add slug column to templates
-    op.add_column(
-        'templates',
-        sa.Column('slug', sa.String(length=100), nullable=True)
-    )
+    op.add_column("templates", sa.Column("slug", sa.String(length=100), nullable=True))
 
     # Add sticker_blocks and shape_blocks to render_history
-    op.add_column(
-        'render_history',
-        sa.Column('sticker_blocks', JSONB, nullable=True)
-    )
-    op.add_column(
-        'render_history',
-        sa.Column('shape_blocks', JSONB, nullable=True)
-    )
+    op.add_column("render_history", sa.Column("sticker_blocks", JSONB, nullable=True))
+    op.add_column("render_history", sa.Column("shape_blocks", JSONB, nullable=True))
 
 
 def downgrade() -> None:
-    op.drop_column('render_history', 'shape_blocks')
-    op.drop_column('render_history', 'sticker_blocks')
-    op.drop_column('templates', 'slug')
+    op.drop_column("render_history", "shape_blocks")
+    op.drop_column("render_history", "sticker_blocks")
+    op.drop_column("templates", "slug")
