@@ -28,8 +28,20 @@ def upgrade() -> None:
     op.add_column("render_history", sa.Column("sticker_blocks", JSONB, nullable=True))
     op.add_column("render_history", sa.Column("shape_blocks", JSONB, nullable=True))
 
+    # Add remix_parent_id to render_history (self-referential FK for remix feature)
+    op.add_column(
+        "render_history",
+        sa.Column(
+            "remix_parent_id",
+            sa.UUID(as_uuid=True),
+            sa.ForeignKey("render_history.id", ondelete="SET NULL"),
+            nullable=True,
+        ),
+    )
+
 
 def downgrade() -> None:
+    op.drop_column("render_history", "remix_parent_id")
     op.drop_column("render_history", "shape_blocks")
     op.drop_column("render_history", "sticker_blocks")
     op.drop_column("templates", "slug")
