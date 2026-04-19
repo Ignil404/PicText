@@ -50,6 +50,7 @@ docker compose up
 - 🖼️ OG meta tags для preview в соцсетях
 - 🔄 Guest → user migration: гостевые рендеры мигрируют при входе
 - ⬛ Stickers и ⬜ Shapes в редакторе
+- ❤️ **Избранное** — лайки на рендеры в истории, быстрый доступ к понравившимся
 - 🛡️ **Админ-панель** (`/admin`) — управление шаблонами, пользователями, статистика
 - 📊 **Stats кэширование** — Redis (5 мин TTL) для админ-эндпоинтов
 - 📡 Webhooks: настройка URL для уведомлений о событиях
@@ -74,6 +75,9 @@ Alembic миграции в `backend/alembic/versions/`:
 - `008_add_user_blocked` — колонка is_blocked + индекс
 - `009_add_template_is_active` — колонка is_active для шаблонов
 - `009_alter_role_to_string` — изменение типа role на строку
+- `010_create_shared_images_table` — таблица публичных shared images
+- `011_add_missing_columns` — добавление недостающих колонок
+- `012_create_favorites_table` — таблица избранного (user ↔ render_history)
 
 ## Админ-панель
 

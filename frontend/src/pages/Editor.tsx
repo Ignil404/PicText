@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import html2canvas from 'html2canvas';
 import { templates as localTemplates } from '@/data/templates';
 import { Template, TextCustomization } from '@/types/template';
 import { useAuth } from '@/hooks/useAuth';
@@ -142,10 +143,10 @@ const Editor = () => {
     const newShape: ShapeBlock = {
       id: `shape-${Date.now()}`,
       type: shapeType,
-      x: Math.max(0.05, Math.min(0.7, 0.3 + offsetX)),
-      y: Math.max(0.05, Math.min(0.7, 0.3 + offsetY)),
-      width: 0.25,
-      height: shapeType === 'line' || shapeType === 'arrow' ? 0.15 : 0.25,
+      x: Math.max(0.1, Math.min(0.6, 0.3 + offsetX)),
+      y: Math.max(0.1, Math.min(0.6, 0.3 + offsetY)),
+      width: 0.1,
+      height: shapeType === 'line' || shapeType === 'arrow' ? 0.06 : 0.1,
       color: shapeColor,
       filled: shapeFilled,
       strokeWidth: shapeStroke,
@@ -218,64 +219,36 @@ const Editor = () => {
 
   const handleServerRender = useCallback(async (options?: unknown) => {
     const tpl = templateRef.current;
-    const txt = textsRef.current;
-    const cust = customizationsRef.current;
-    const stickers = stickerBlocksRef.current;
-    const shapes = shapeBlocksRef.current;
-    if (!tpl) return;
+    const canvas = canvasRef.current;
+    if (!tpl || !canvas) return;
     setRendering(true);
     try {
-      const textBlocks = tpl.textZones.map((zone) => {
-        const custom = cust[zone.id] || {};
-        return {
-          id: zone.id,
-          text: txt[zone.id] || zone.defaultText,
-          x: zone.x,
-          y: zone.y,
-          font_family: custom.fontFamily || zone.fontFamily,
-          font_size: custom.fontSize || zone.fontSize,
-          color: custom.color || zone.color,
-          bold: zone.bold ?? false,
-          italic: zone.italic ?? false,
-          text_align: zone.align,
-          shadow: zone.shadow ?? false,
-          stroke_color: zone.strokeColor,
-          stroke_width: zone.strokeWidth ?? 2,
-          max_width: zone.maxWidth ?? 0.8,
-        };
+      // Use html2canvas to capture the canvas as PNG
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((b) => {
+          if (b) resolve(b);
+          else reject(new Error('Failed to create blob'));
+        }, 'image/png');
       });
 
-      const qualityMap: Record<string, number> = { low: 50, medium: 70, high: 85, lossless: 100 };
-      const format = options?.format || 'png';
-      const quality = options ? qualityMap[options.quality] : 85;
-      const resolution = options?.resolution || 'hd';
+      // Create FormData with PNG
+      const formData = new FormData();
+      formData.append('file', blob, `render-${tpl.id}.png`);
+      formData.append('template_id', tpl.backendId ?? tpl.id);
 
-      const body: Record<string, unknown> = {
-        template_id: tpl.backendId ?? tpl.id,
-        text_blocks: textBlocks,
-        sticker_blocks: stickers,
-        shape_blocks: shapes,
-        format,
-        quality,
-        resolution,
-      };
-      if (!isAuthenticated) {
-        body.session_id = sessionId;
-      }
-
-      const res = await api.post('/api/render', body);
+      const res = await api.post('/api/render/upload', formData);
       const data = res.data;
       if (data.render_history_id) {
         setRenderHistoryId(data.render_history_id);
       }
       const link = document.createElement('a');
       link.href = data.image_url;
-      link.download = `render-${tpl.id}.${format === 'jpeg' ? 'jpg' : format}`;
+      link.download = `render-${tpl.id}.png`;
       link.click();
 
       toast({
         title: '✅ Готово!',
-        description: 'Картинка отрендерена на сервере и скачана',
+        description: 'Картинка отрендерена и скачана',
       });
     } catch (err: unknown) {
       toast({
@@ -311,21 +284,39 @@ const Editor = () => {
     async (options: unknown & { zipFormats?: string[] }) => {
       const tpl = templateRef.current;
       const txt = textsRef.current;
+      const cust = customizationsRef.current;
       if (!tpl) return;
       setRendering(true);
       try {
-        const textBlocks = tpl.textZones.map((zone) => ({
-          id: zone.id,
-          text: txt[zone.id] || zone.defaultText,
-          x: zone.x,
-          y: zone.y,
-          font_family: zone.fontFamily,
-          font_size: zone.fontSize,
-          color: zone.color,
-          bold: zone.bold ?? false,
-          italic: zone.italic ?? false,
-          text_align: zone.align,
-        }));
+        const canvas = canvasRef.current;
+        const canvasWidth = canvas?.width || tpl.width;
+        const canvasHeight = canvas?.height || tpl.height;
+
+        const textBlocks = tpl.textZones.map((zone) => {
+          const custom = cust[zone.id] || {};
+          const px = (custom.x ?? zone.x) * canvasWidth;
+          const py = (custom.y ?? zone.y) * canvasHeight;
+          const fontFamily = (custom.fontFamily || zone.fontFamily)
+            .toLowerCase()
+            .replace(/\s+/g, "")
+            .replace(/-/g, "");
+          return {
+            id: zone.id,
+            text: txt[zone.id] || zone.defaultText,
+            x: px,
+            y: py,
+            font_family: fontFamily,
+            font_size: custom.fontSize || zone.fontSize,
+            color: custom.color || zone.color,
+            bold: zone.bold ?? false,
+            italic: zone.italic ?? false,
+            text_align: zone.align,
+            max_width: (zone.maxWidth ?? 0.8) * canvasWidth,
+            shadow: zone.shadow ?? false,
+            stroke_color: zone.strokeColor,
+            stroke_width: zone.strokeWidth ?? 2,
+          };
+        });
 
         const qualityMap: Record<string, number> = { low: 50, medium: 70, high: 85, lossless: 100 };
         const resolution = options.resolution || 'hd';

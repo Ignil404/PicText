@@ -81,7 +81,7 @@ async def remove_favorite(
     favorite_id: str,
     user: User = Depends(get_current_user),
 ) -> dict[str, str]:
-    """Remove a render from favorites."""
+    """Remove a render from favorites by favorite ID."""
     try:
         fav_uuid = uuid.UUID(favorite_id)
     except ValueError as err:
@@ -92,6 +92,34 @@ async def remove_favorite(
             select(Favorite).where(
                 Favorite.id == fav_uuid,
                 Favorite.user_id == user.id,
+            )
+        )
+        favorite = result.scalar_one_or_none()
+        if not favorite:
+            raise HTTPException(status_code=404, detail="Favorite not found")
+
+        await session.delete(favorite)
+        await session.commit()
+
+        return {"deleted": "true"}
+
+
+@router.delete("/api/favorites/by-render/{render_history_id}")
+async def remove_favorite_by_render(
+    render_history_id: str,
+    user: User = Depends(get_current_user),
+) -> dict[str, str]:
+    """Remove a render from favorites by render history ID."""
+    try:
+        rh_uuid = uuid.UUID(render_history_id)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail="Invalid render history ID") from err
+
+    async with async_session_factory() as session:
+        result = await session.execute(
+            select(Favorite).where(
+                Favorite.user_id == user.id,
+                Favorite.render_history_id == rh_uuid,
             )
         )
         favorite = result.scalar_one_or_none()
@@ -115,6 +143,7 @@ async def list_favorites(
         )
         favorites = result.scalars().all()
 
+        # Get render history details for all favorites
         result = await session.execute(
             select(RenderHistory).where(
                 RenderHistory.id.in_([f.render_history_id for f in favorites])
@@ -122,6 +151,7 @@ async def list_favorites(
         )
         renders = {r.id: r for r in result.scalars().all()}
 
+        nil_uuid = uuid.UUID("00000000-0000-0000-0000-000000000000")
         return FavoriteListResponse(
             favorites=[
                 FavoriteResponse(
@@ -135,12 +165,11 @@ async def list_favorites(
                     template_id=(
                         renders[fav.render_history_id].template_id
                         if fav.render_history_id in renders
-                        else uuid.UUID(int=0)
+                        else nil_uuid
                     ),
                     created_at=fav.created_at.isoformat(),
                 )
                 for fav in favorites
-                if fav.render_history_id in renders
             ]
         )
 
