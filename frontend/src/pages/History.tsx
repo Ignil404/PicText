@@ -27,7 +27,7 @@ const History = () => {
   const toggleFavorite = async (entryId: string) => {
     if (favorited.has(entryId)) {
       try {
-        await api.delete(`/api/favorites/${entryId}`);
+        await api.delete(`/api/favorites/by-render/${entryId}`);
         setFavorited((prev) => { const next = new Set(prev); next.delete(entryId); return next; });
       } catch { /* ignore */ }
     } else {
@@ -61,6 +61,16 @@ const History = () => {
 
     if (isAuthenticated) {
       fetchAvatar();
+      // Load user's favorites to set initial heart status
+      api.get('/api/favorites')
+        .then((res) => {
+          console.log('Favorites response:', res.data);
+          const favoriteIds = new Set<string>(
+            res.data.favorites?.map((f: { render_history_id: string }) => f.render_history_id) || []
+          );
+          setFavorited(favoriteIds);
+        })
+        .catch((err) => { console.error('Failed to load favorites:', err); });
     }
   }, [sessionId, isLoading, isAuthenticated]);
 

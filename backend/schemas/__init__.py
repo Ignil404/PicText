@@ -91,34 +91,40 @@ class TemplateResponse(BaseModel):
 
 
 # Blocks for render request
+# Coordinates are now in PIXELS relative to template dimensions
+# (not percentages - frontend sends pixel values directly)
 class TextBlock(BaseModel):
     id: str
     text: str
-    x: float
-    y: float
-    font_family: str
-    font_size: int
+    x: float  # pixel x coordinate
+    y: float  # pixel y coordinate
+    font_family: str  # normalized: lowercase, no spaces (e.g., "roboto", "robotobold")
+    font_size: int  # pixel size
     color: str
     bold: bool = False
     italic: bool = False
     text_align: str | None = None  # "left" | "center" | "right", default left
+    max_width: float = 0.8  # ratio or pixel - now in pixels
+    shadow: bool = False
+    stroke_color: str | None = None
+    stroke_width: int = 2
 
 
 class StickerBlock(BaseModel):
     id: str
     emoji: str
-    x: float
-    y: float
+    x: float  # pixel x coordinate
+    y: float  # pixel y coordinate
     size: int = 48
 
 
 class ShapeBlock(BaseModel):
     id: str
     type: str = "rectangle"  # "rectangle" | "circle" | "line" | "arrow"
-    x: float
-    y: float
-    width: float | None = None
-    height: float | None = None
+    x: float  # pixel x coordinate
+    y: float  # pixel y coordinate
+    width: float | None = None  # pixel width
+    height: float | None = None  # pixel height
     color: str = "#000000"
     filled: bool = False
     stroke_width: int = 2
@@ -201,3 +207,10 @@ class SharedImageResponse(BaseModel):
     author_id: uuid.UUID | None = None
     author_name: str | None = None
     author_avatar: str | None = None
+
+
+# Upload rendered image request
+class UploadRenderRequest(BaseModel):
+    template_id: uuid.UUID
+    session_id: str | None = None
+    owner_id: uuid.UUID | None = None
