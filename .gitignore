@@ -14,6 +14,7 @@ env/
 .mypy_cache/
 .ruff_cache/
 backend/rendered_images/
+backend/logs/
 
 # Node
 node_modules/
@@ -49,3 +50,11 @@ alembic.ini.bak
 
 # Font download script (fonts themselves are tracked)
 download_fonts.sh
+
+# package (root)
+package-lock.json
+package.json
+
+# frontend
+frontend/package-lock.json
+frontend/package.json
