@@ -14,7 +14,7 @@
 
 ```bash
 cp .env.example .env
-# Generate SECRET_KEY: python -c "import secrets; print(secrets.token_urlsafe(32))"
+# Edit .env and set SECRET_KEY (or leave empty for auto-generation)
 docker compose up
 ```
 
@@ -30,8 +30,7 @@ docker compose up
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Access token TTL | `15` |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | Refresh token TTL | `7` |
 
-- **Новый фронтенд**: http://localhost:5173
-- **Старый фронтенд**: http://localhost:5174 (для сравнения)
+- **Frontend**: http://localhost:5173
 - **API docs**: http://localhost:8000/docs
 - **Health**: http://localhost:8000/api/health
 
@@ -42,10 +41,6 @@ docker compose up
 - **Галерея шаблонов** — сетка из 15+ шаблонов с фильтрами по категориям (Мемы, Мотивация, Демотиваторы)
 - **Поиск** — фильтр шаблонов по названию
 - **Навигация** — вход/регистрация, история, профиль
-
-![Главная страница — Галерея шаблонов](docs/images/main-page.png)
-
-*Скриншот: главная страница с галереей шаблонов и фильтрами*
 
 ## Возможности
 
@@ -79,18 +74,6 @@ docker compose up
 | `make test` | Запустить pytest |
 | `make build` | Собрать Docker-образы |
 
-## Database Migrations
-
-Alembic миграции в `backend/alembic/versions/`:
-
-- `007_add_user_role` — колонка role для пользователей
-- `008_add_user_blocked` — колонка is_blocked + индекс
-- `009_add_template_is_active` — колонка is_active для шаблонов
-- `009_alter_role_to_string` — изменение типа role на строку
-- `010_create_shared_images_table` — таблица публичных shared images
-- `011_add_missing_columns` — добавление недостающих колонок
-- `012_create_favorites_table` — таблица избранного (user ↔ render_history)
-
 ## Админ-панель
 
 Административный интерфейс доступен по пути `/admin` для пользователей с ролью `admin`.
@@ -113,27 +96,6 @@ python seeds/create_admin.py
 По умолчанию создаётся пользователь: `admin@example.com / admin123`
 
 2. Измените пароль после первого входа через профиль пользователя.
-
-### API Admin Endpoints
-
-Все endpoints требуют JWT токен с ролью `admin`:
-
-| Endpoint | Описание |
-|----------|----------|
-| `GET /api/admin/stats/dashboard` | Обзорная статистика |
-| `GET /api/admin/templates` | Список шаблонов (пагинация, поиск, фильтр по status) |
-| `POST /api/admin/templates` | Создание шаблона |
-| `PUT /api/admin/templates/{id}` | Обновление шаблона |
-| `DELETE /api/admin/templates/{id}` | Удаление шаблона (soft delete) |
-| `PATCH /api/admin/templates/{id}/activate` | Активация шаблона |
-| `PATCH /api/admin/templates/{id}/deactivate` | Деактивация шаблона |
-| `GET /api/admin/users` | Список пользователей |
-| `GET /api/admin/users/{id}` | Детальная информация о пользователе |
-| `POST /api/admin/users/{id}/block` | Блокировка пользователя |
-| `POST /api/admin/users/{id}/unblock` | Разблокировка пользователя |
-| `GET /api/admin/stats/renders` | Рендеры по дням |
-| `GET /api/admin/stats/popular-templates` | Популярные шаблоны |
-| `GET /api/admin/stats/user-activity` | Активность пользователей |
 
 ## Архитектура
 
@@ -175,7 +137,6 @@ python seeds/create_admin.py
 │   │   ├── lib/              # api client
 │   │   └── types/            # TypeScript типы
 │   └── src/pages/admin/      # AdminDashboard, AdminTemplates, AdminUsers, AdminStats
-├── frontend_old/             # Старый фронтенд
 ├── fonts/                    # 18 .ttf шрифтов
 ├── docker-compose.yml       # postgres, redis, backend, frontend
 ├── Makefile
