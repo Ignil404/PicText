@@ -268,6 +268,7 @@ async def seed(*, force: bool = True) -> None:
             template = Template(
                 id=t["id"],
                 name=t["name"],
+                slug=t["name"].lower().replace(" ", "-"),
                 category=t["category"],
                 image_path=t["image_path"],
                 width=t["width"],

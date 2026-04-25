@@ -108,6 +108,7 @@ async def create_template(body: TemplateCreateRequest) -> TemplateResponse:
     async with async_session_factory() as session:
         template = Template(
             name=body.name,
+            slug=body.name.lower().replace(" ", "-"),
             category=body.category,
             image_path=body.image_path,
             width=body.width,

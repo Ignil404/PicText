@@ -36,7 +36,9 @@ class Template(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    slug: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    slug: Mapped[str] = mapped_column(
+        String(255), nullable=False, unique=True, index=True, default=""
+    )
     category: Mapped[str] = mapped_column(String(100), nullable=False)
     image_path: Mapped[str] = mapped_column(String(500), nullable=False)
     width: Mapped[int] = mapped_column(Integer, nullable=False)
